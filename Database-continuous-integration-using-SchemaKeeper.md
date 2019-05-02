@@ -1,17 +1,17 @@
 [(Russian version here...)](https://habr.com/ru/post/447746/)
 
 Let's consider following questions:
-1. How to store a dump of a database structure in a version control system (VCS)
-1. How to track changes in a database structure after saving the dump
-1. How to transfer changes in the database structure to other environments without conflicts and giant migration files
-1. How to adjust the process of parallel work on a project of several developers
-1. How to safely deploy a large number of changes in the database structure to a production environment
+1. How to store a dump of database structure in a version control system (VCS)
+1. How to track changes in database structure after saving the dump
+1. How to transfer changes in database structure to other environments without conflicts and giant migration files
+1. How to manage parallel work in a project with several developers
+1. How to safely deploy a large number of changes in the database structure to production environment
 
-> SchemaKeeper is designed for working with stored procedures written in PL/pgSQL. Using with other languages may be less effective or impossible.
+> SchemaKeeper is designed to work with stored procedures written in PL/pgSQL. Using with other languages may be less effective or impossible.
  
 ## How to store a dump of database structure in a VCS
 
-The [schema-keeper](https://packagist.org/packages/schema-keeper/schema-keeper) library provides the [saveDump](https://github.com/dmytro-demchyna/schema-keeper/blob/master/README.md#savedump) function, which saves the structure of objects from the database as separate text files. Result &mdash; a directory containing the database structure divided into grouped files that are easy to add to the VCS.
+The [schema-keeper](https://packagist.org/packages/schema-keeper/schema-keeper) library provides the [saveDump](https://github.com/dmytro-demchyna/schema-keeper/blob/master/README.md#savedump) function, which saves the structure of database objects as separate text files. As a result, we have a directory, containing database structure, divided into grouped files that are easy to add to the VCS.
 
 Let's consider the conversion of objects to files with a few examples:
 
@@ -21,13 +21,13 @@ Table               | public         | accounts                                 
 Stored procedure    | public         | auth(hash bigint)                        | ./public/functions/auth(int8).sql
 View                | booking        | tariffs                                  | ./booking/views/tariffs.txt
 
-As can be seen from the table above, the path to the file stores information about the type, scheme and name of the object. This approach makes easier a navigation through the dump and code review of changes.
+As can be seen from the table above, the path to the file stores information about the type, scheme and name of the object. This approach makes easier navigation through the dump, as well as code review of changes.
 
-File content is a textual representation of the structure of the specific database object. For example, for stored procedures, the contents of the file will be the complete definition of the stored procedure, starting with the `CREATE OR REPLACE FUNCTION` block.
+File content is a textual representation of the structure of the specific database object. For example, the contents of a file for stored procedure will be it's complete definition, starting with the `CREATE OR REPLACE FUNCTION` block.
 
 ## How to track changes in a database structure after saving the dump
 
-Having saved the dump of the current database structure in VCS, we are able to check whether changes have been made to the database structure after creating the dump. The SchemaKeeper provides a function [verifyDump](https://github.com/dmytro-demchyna/schema-keeper/blob/master/README.md#verifydump) for detecting changes in the database structure, which returns information about differences without side effects.
+Having the dump of the current database structure in VCS, we are able to check whether changes have been made to the database structure after creating the dump. The SchemaKeeper provides a function [verifyDump](https://github.com/dmytro-demchyna/schema-keeper/blob/master/README.md#verifydump) for detecting changes in the database structure, which returns information about differences without changing the files.
 
 An alternative way to check is to call the `saveDump` function again, specifying the same directory, and check for changes in the VCS. Since the objects from the database are stored in separate files, the VCS will show only the changed objects. The main disadvantage of this method is the need to overwrite files to see the changes.
 
@@ -35,7 +35,7 @@ An alternative way to check is to call the `saveDump` function again, specifying
 
 Thanks to the [deployDump](https://github.com/dmytro-demchyna/schema-keeper/blob/master/README.md#deploydump) function, the source code of stored procedures is edited in the same way as the rest of the application source code. Modification of the stored procedure occurs by making changes to the corresponding file, which is automatically reflected in the version control system.
 
-For example, to create a new stored procedure in the public schema, just create a new file with the `.sql` extension in the `public/functions` directory, place the source code of the stored procedure in it, including the `CREATE OR REPLACE FUNCTION` block, then call the `deployDump` function. Similarly, the change and removal of the stored procedure. Thus, the code simultaneously enters both the VCS and the database.
+For example, to create a new stored procedure in the public schema, just create a new file with the `.sql` extension in the `public/functions` directory, place the source code of the stored procedure in it, including the `CREATE OR REPLACE FUNCTION` block, then call the `deployDump` function. Similarly occurs a change and a removal of the stored procedure. Thus, the code simultaneously enters both the VCS and the database.
 
 If an error appears in the source code of the stored procedure, the `deployDump` fails, throwing an exception. The mismatch of stored procedures between the dump and the current database is not possible when using `deployDump`.
 

@@ -1,4 +1,4 @@
-[(Russian version)](https://habr.com/ru/post/447746/)
+[(Russian version here...)](https://habr.com/ru/post/447746/)
 
 Let's consider following questions:
 1. How to store a dump of database structure in a version control system (VCS)

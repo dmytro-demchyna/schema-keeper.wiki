@@ -35,15 +35,15 @@ An alternative way to check is to call the `saveDump` function again, specifying
 
 Thanks to the [deployDump](https://github.com/dmytro-demchyna/schema-keeper/blob/master/README.md#deploydump) function, the source code of stored procedures is edited in the same way as the rest of the application source code. Modification of the stored procedure occurs by making changes to the corresponding file, which is automatically reflected in the version control system.
 
-For example, to create a new stored procedure in the public schema, just create a new file with the `.sql` extension in the `public/functions` directory, place the source code of the stored procedure in it, including the `CREATE OR REPLACE FUNCTION` block, then call the `deployDump` function. Similarly occurs a change and a removal of the stored procedure. Thus, the code simultaneously enters both the VCS and the database.
+For example, to create a new stored procedure in the public schema, just create a new file with the `.sql` extension in the `public/functions` directory, place the source code of the stored procedure in it, including the `CREATE OR REPLACE FUNCTION` block, then call the `deployDump` function. Similarly occur changes or removal of the stored procedure. Thus, the code simultaneously enters both the VCS and the database.
 
-If an error appears in the source code of the stored procedure, the `deployDump` fails, throwing an exception. The mismatch of stored procedures between the dump and the current database is not possible when using `deployDump`.
+If an error appears in the source code of the stored procedure, the `deployDump` fails, throwing an exception. The divergence between the dump and the current database for stored procedures is not possible if you use `deployDump` on a permanent basis.
 
 > When creating a new stored procedure, there is no need to manually enter the correct file name. It is enough that the file has the extension `.sql`. The correct name can be obtained from the return value of the `deployDump` function, and used to rename the file.
 
 `deployDump` changes the parameters of the function or the return type without additional actions, while with the classical approach it would be necessary to first perform `DROP FUNCTION`, and only then `CREATE OR REPLACE FUNCTION`.
 
-Unfortunately, in some situations deployDump is not able to automatically apply changes. For example, if a trigger function is deleted that is used by at least one trigger. Such situations are solved manually with the help of migration files.
+Unfortunately, in some situations deployDump is not able to automatically apply changes. For example, if you try to delete trigger function, that is used by at least one trigger. Such situations are solved manually with the help of migration files.
 
 If the SchemaKeeper is responsible for transferring changes in stored procedures, then the migration files are used to transfer the remaining changes in the structure. For example, [doctrine/migrations](https://packagist.org/packages/doctrine/migrations) will do.
 
@@ -51,12 +51,12 @@ Migrations must be applied before `deployDump` starts to make changes to the str
 
 Working with migrations will be described in more detail in the following sections.
 
-## How to adjust the process of parallel work on a project of several developers
+## How to manage parallel work in a project with several developers
 
-Let's create a script for full initialization of the database, which the developers run on local machines in order to bring the structure of the local databases into conformity with the dump stored in the VCS. We divide the local database initialization into 3 steps:
-1. Import a file with a basic structure, which will be called, for example, `base.sql`
-1. Migration application
-1. Calling `deployDump`
+Let's create a script for full initialization of the database, which the developers run on local machines in order to bring the structure of the local databases into conformity with the dump stored in the VCS. The local database initialization is divided into 3 steps:
+1. Import a file with a basic structure. Let's call it, for example, `base.sql`
+1. Apply migrations
+1. Call `deployDump`
 
 > `base.sql` is the starting point, over which migrations are applied and `deployDump` is performed, that is, `base.sql + migrations + deployDump = actual database structure`. `base.sql` is used exclusively when initializing a database from scratch. Such file is formed using [pg_dump](https://www.postgresql.org/docs/current/app-pgdump.html).
 
@@ -73,7 +73,7 @@ Consider a conflict situation on the example of the *develop* branch, from which
 
 ## How to safely deploy a large number of changes in the database structure to a production environment
 
-The presence in the VCS dump of the current database structure allows you to check the production base for exact correspondence to the required structure. This ensures that all the changes that the developers intended are transferred to the production-base.
+The presence in the VCS dump of the current database structure allows you to check the production base for exact correspondence to the required structure. This ensures that only intended changes are transferred to the production-base.
 
 Since the PostgreSQL [DDL](https://www.postgresql.org/docs/current/ddl.html) is [transactional](https://wiki.postgresql.org/wiki/Transactional_DDL_in_PostgreSQL:_A_Competitive_Analysis), it is recommended that you follow the following deployment order so that, in case of an unforeseen error, it is “painless” to perform `ROLLBACK`:
 1. Start transaction

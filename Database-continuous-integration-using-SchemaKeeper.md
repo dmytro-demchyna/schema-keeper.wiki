@@ -60,12 +60,12 @@ Let's create a script for full initialization of the database, which the develop
 
 > `base.sql` is the starting point, over which migrations are applied and `deployDump` is performed, that is, `base.sql + migrations + deployDump = actual database structure`. `base.sql` is used exclusively when initializing a database from scratch. Such file is formed using [pg_dump](https://www.postgresql.org/docs/current/app-pgdump.html).
 
-Let's call the full database initialization script `refresh.sh`. Workflow looks like this:
-1. Developer runs `refresh.sh` in his environment and gets the current database structure
-1. Developer begins work on the task, modifying the local database to the needs of the new functionality (`ALTER TABLE ... ADD COLUMN`, etc.)
-1. After completing the task, the developer calls the `saveDump` function to commit the changes made to the database to the VCS
-1. Developer restarts `refresh.sh`, then `verifyDump`, which now shows a list of changes to include in the migration
-1. Developer transfers the entire structure change to the migration file, launches again `refresh.sh` and` verifyDump`, and, if the migration is done correctly, `verifyDump` will show no difference between the local database and the saved dump
+Suppose we have full database initialization script, which named `refresh.sh`. Developer workflow looks like this:
+1. Run `refresh.sh` in working environment and get current database structure
+1. Begin work on the task, modify local database according to the needs of new functionality (`ALTER TABLE ... ADD COLUMN`, etc.)
+1. After task is finished, call the `saveDump` function, so changes from database are reflected in the files, managed by VCS
+1. Run `refresh.sh` again, then `verifyDump`, which now shows a list of changes to include in a migration
+1. Transfer structure changes to migration file, run `refresh.sh` and `verifyDump` one more time, and, if the migration is done correctly, `verifyDump` will show no differences between local database and the saved dump
 
 The process described above is compatible with `gitflow` principles. Each branch in the VCS contains its own dump version, and when the branches are merged, the dumps are merged. Mergers are performed without additional actions, but if changes were made in the branches, for example, in the same table, a conflict is possible.
 

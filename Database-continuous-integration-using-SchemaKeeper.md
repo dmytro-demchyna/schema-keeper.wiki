@@ -1,6 +1,6 @@
 [(Russian version here...)](https://habr.com/ru/post/447746/)
 
-> SchemaKeeper is designed to work with stored procedures written in PL/pgSQL. Using with other languages may be less effective or impossible.
+SchemaKeeper is designed to work with stored procedures written in PL/pgSQL. Using with other languages may be less effective or impossible.
  
 ## How to store a dump of database structure in a VCS
 

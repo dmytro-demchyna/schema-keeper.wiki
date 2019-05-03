@@ -1,12 +1,5 @@
 [(Russian version here...)](https://habr.com/ru/post/447746/)
 
-Let's consider following questions:
-1. How to store a dump of database structure in a version control system (VCS)
-1. How to track changes in database structure after saving the dump
-1. How to transfer changes in database structure to other environments without conflicts and giant migration files
-1. How to manage parallel work in a project with several developers
-1. How to safely deploy a large number of changes in the database structure to production environment
-
 > SchemaKeeper is designed to work with stored procedures written in PL/pgSQL. Using with other languages may be less effective or impossible.
  
 ## How to store a dump of database structure in a VCS

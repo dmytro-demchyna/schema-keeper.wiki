@@ -1,6 +1,4 @@
 [(Russian version here...)](https://habr.com/ru/post/447746/)
-
-SchemaKeeper is designed to work with stored procedures written in PL/pgSQL. Using with other languages may be less effective or impossible.
  
 ## How to store a dump of database structure in a VCS
 
@@ -25,6 +23,8 @@ Having the dump of the current database structure in VCS, we are able to check w
 An alternative way to check is to call the `saveDump` function again, specifying the same directory, and check for changes in the VCS. Since the objects from the database are stored in separate files, the VCS will show only the changed objects. The main disadvantage of this method is the need to overwrite files to see the changes.
 
 ## How to transfer changes in the database structure to other environments without conflicts and giant migration files
+
+> SchemaKeeper is designed to work with stored procedures written in PL/pgSQL. Using with other languages may be less effective or impossible.
 
 Thanks to the [deployDump](https://github.com/dmytro-demchyna/schema-keeper/blob/master/README.md#deploydump) function, the source code of stored procedures is edited in the same way as the rest of the application source code. Modification of the stored procedure occurs by making changes to the corresponding file, which is automatically reflected in the version control system.
 

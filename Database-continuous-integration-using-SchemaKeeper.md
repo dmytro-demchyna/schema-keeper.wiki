@@ -1,8 +1,8 @@
 [(Russian version here...)](https://habr.com/ru/post/447746/)
  
-## How to manage database development with several developers
+## How to develop a database in a team
 
-Let's create a script for full initialization of the database, which the developers run on local machines in order to bring the structure of the local databases into conformity with the dump stored in the VCS. The local database initialization is divided into 3 steps:
+Let's create a script for full initialization of the database, which the developers run on their local machines to set the structure of the local databases into conformity with the dump stored in the VCS. The local database initialization is divided into 3 steps:
 1. Import a file with a basic structure. Let's call it, for example, `base.sql`
 1. Apply migrations
 1. Call `deploy`

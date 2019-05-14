@@ -1,13 +1,13 @@
 [(Russian version here...)](https://habr.com/ru/post/447746/)
  
-## How to manage parallel work in a project with several developers
+## How to manage database development with several developers
 
 Let's create a script for full initialization of the database, which the developers run on local machines in order to bring the structure of the local databases into conformity with the dump stored in the VCS. The local database initialization is divided into 3 steps:
 1. Import a file with a basic structure. Let's call it, for example, `base.sql`
 1. Apply migrations
-1. Call `deployDump`
+1. Call `deploy`
 
-> `base.sql` is the starting point, over which migrations are applied and `deployDump` is performed, that is, `base.sql + migrations + deployDump = actual database structure`. `base.sql` is used exclusively when initializing a database from scratch. Such file is formed using [pg_dump](https://www.postgresql.org/docs/current/app-pgdump.html).
+> `base.sql` is the starting point, over which migrations are applied and `deploy` is performed, that is, `base.sql + migrations + deploy = actual database structure`. `base.sql` is used exclusively when initializing a database from scratch. Such file is formed using [pg_dump](https://www.postgresql.org/docs/current/app-pgdump.html).
 
 Suppose we have full database initialization script, which named `refresh.sh`. Developer workflow looks like this:
 1. Run `refresh.sh` in working environment and get current database structure

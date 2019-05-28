@@ -9,15 +9,16 @@ Since the PostgreSQL [DDL](https://www.postgresql.org/docs/current/ddl.html) is 
 1. Complete all migrations in a transaction
 1. In the same transaction, perform `deployDump`
 1. Without completing the transaction, perform `verifyDump`. If there are no errors, execute `COMMIT`. If there are errors, execute `ROLLBACK`
- 
-## How to develop a database in a team
 
+## How to create database initialization script
 Let's create a script for full initialization of the database, which the developers run on their local machines to set the structure of the local databases into conformity with the dump stored in the VCS. The local database initialization is divided into 3 steps:
 1. Import a file with a basic structure. Let's call it, for example, `base.sql`
 1. Apply migrations
 1. Call `deploy`
 
 > `base.sql` is the starting point, over which migrations are applied and `deploy` is performed, that is, `base.sql + migrations + deploy = actual database structure`. `base.sql` is used exclusively when initializing a database from scratch. Such file is formed using [pg_dump](https://www.postgresql.org/docs/current/app-pgdump.html).
+ 
+## How to develop a database in a team
 
 Suppose we have full database initialization script, which named `refresh.sh`. Developer workflow looks like this:
 1. Run `refresh.sh` in working environment and get current database structure

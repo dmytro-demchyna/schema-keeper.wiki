@@ -15,9 +15,9 @@ Since the PostgreSQL [DDL](https://www.postgresql.org/docs/current/ddl.html) is 
 Suppose we have full database initialization script, which named `refresh.sh`. Developer local workflow looks like this:
 1. Run `refresh.sh` in working environment and get current database structure
 1. Begin work on the task, modify local database according to the needs of new functionality (`ALTER TABLE ... ADD COLUMN`, etc.)
-1. After task is finished, call the `saveDump` function, so changes from database are reflected in the files, managed by VCS
-1. Run `refresh.sh` again, then `verifyDump`, which now shows a list of changes to include in a migration
-1. Transfer structure changes to migration file, run `refresh.sh` and `verifyDump` one more time, and, if the migration is done correctly, `verifyDump` will show no differences between local database and the saved dump
+1. After task is finished, call the `save` function, so changes from database are reflected in the files, managed by VCS
+1. Run `refresh.sh` again, then `verify`, which now shows a list of changes to include in a migration
+1. Transfer structure changes to migration file, run `refresh.sh` and `verify` one more time, and, if the migration is done correctly, `verify` will show no differences between local database and the saved dump
 
 The process described above is compatible with `gitflow` principles. Each branch in the VCS contains its own dump version, and when the branches are merged, the dumps are merged. Mergers are performed without additional actions, but if changes were made in the branches, for example, in the same table, a conflict is possible.
 

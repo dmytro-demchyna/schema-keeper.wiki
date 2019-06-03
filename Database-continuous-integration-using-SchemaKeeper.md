@@ -1,8 +1,6 @@
-[(Russian version here...)](https://habr.com/ru/post/447746/)
+## How to safely deploy a large number of database structure changes to a production environment
 
-## How to safely deploy a large number of changes in the database structure to a production environment
-
-Dump of the current database structure saved in VCS allows you to check the production database for exact match to the required structure. This ensures that only intended changes are transferred to the production-DB.
+A dump of a database structure saved to VCS allows you to check a production database for exact match to the required structure. This ensures that only intended changes are transferred to the production-DB.
 
 Since the PostgreSQL [DDL](https://www.postgresql.org/docs/current/ddl.html) is [transactional](https://wiki.postgresql.org/wiki/Transactional_DDL_in_PostgreSQL:_A_Competitive_Analysis), it is recommended to use the following deployment order:
 1. Start transaction

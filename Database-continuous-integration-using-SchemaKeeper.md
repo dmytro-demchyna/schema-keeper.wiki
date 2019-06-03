@@ -1,12 +1,12 @@
 ## How to safely deploy a large number of database structure changes to a production environment
 
-A dump of a database structure saved to VCS allows you to check a production database for exact match to the required structure. This ensures that only intended changes are transferred to the production-DB.
+A dump of a database structure saved to VCS allows you to check a production database for exact match to the required structure. This ensures that only intended changes were transferred to the production-DB.
 
-Since the PostgreSQL [DDL](https://www.postgresql.org/docs/current/ddl.html) is [transactional](https://wiki.postgresql.org/wiki/Transactional_DDL_in_PostgreSQL:_A_Competitive_Analysis), it is recommended to use the following deployment order:
+Since the PostgreSQL [DDL](https://www.postgresql.org/docs/current/ddl.html) is [transactional](https://wiki.postgresql.org/wiki/Transactional_DDL_in_PostgreSQL:_A_Competitive_Analysis), the following deployment order is recommended:
 1. Start transaction
-1. Complete all migrations in a transaction
+1. Apply all migrations in the transaction
 1. In the same transaction, perform `deployDump`
-1. Without completing the transaction, perform `verifyDump`. If there are no errors, execute `COMMIT`. If there are errors, execute `ROLLBACK`
+1. Perform `verifyDump`. If there are no errors, execute `COMMIT`. If there are errors, execute `ROLLBACK`
  
 ## How to develop a database in a team
 

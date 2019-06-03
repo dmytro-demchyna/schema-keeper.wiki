@@ -7,24 +7,23 @@ Since the PostgreSQL [DDL](https://www.postgresql.org/docs/current/ddl.html) is 
 1. Apply all migrations in the transaction
 1. In the same transaction, perform `deployDump`
 1. Perform `verifyDump`. If there are no errors, execute `COMMIT`. If there are errors, execute `ROLLBACK`
- 
+
 ## How to develop a database in a team
 
-Suppose we have full database initialization script, which named `refresh.sh`. Developer local workflow looks like this:
-1. Run `refresh.sh` in working environment and get current database structure
-1. Begin work on the task, modify local database according to the needs of new functionality (`ALTER TABLE ... ADD COLUMN`, etc.)
-1. After task is finished, call the `save` function, so changes from database are reflected in the files, managed by VCS
-1. Run `refresh.sh` again, then `verify`, which now shows a list of changes to include in a migration
-1. Transfer structure changes to migration file, run `refresh.sh` and `verify` one more time, and, if the migration is done correctly, `verify` will show no differences between local database and the saved dump
+Let's create a database initialization script that developers can execute on their local machines to set a structure of a local databases into conformity with a dump stored in the VCS. The local database initialization is divided into 3 steps:
+1. Import a file with a basic structure `base.sql`
+1. Apply migrations
+1. Call `deploy`
+
+> `base.sql` is the starting point, over which migrations are applied and `deploy` is performed. `base.sql + migrations + deploy = actual database structure`. `base.sql` is used exclusively when initializing a database from scratch. Such file can be formed formed using [pg_dump](https://www.postgresql.org/docs/current/app-pgdump.html). 
+
+Suppose we have full database initialization script `refresh.sh`. A developer local workflow looks like this:
+1. Run `refresh.sh` in local environment and initialize an actual database structure
+1. Begin work on a task, modify the local database according to needs of the task (`ALTER TABLE ... ADD COLUMN`, etc.)
+1. When the task is completed, call the `save` function to reflect changes from database into files
+1. Run the `refresh.sh` again, then the `verify` that now shows a list of changes to include in a migration
+1. Transfer structure changes to a migration file, run the `refresh.sh` and the `verify` one more time, and, if the migration is applied correctly, the `verify` will show no differences between local database and the saved one
 
 The process described above is compatible with `gitflow` principles. Each branch in the VCS contains its own dump version, and when the branches are merged, the dumps are merged. Mergers are performed without additional actions, but if changes were made in the branches, for example, in the same table, a conflict is possible.
 
 Consider a conflict situation on the example of the *develop* branch, from which *branch1* and *branch2* are branched, which do not conflict with *develop*, but conflict with each other. The goal is to merge *branch1* and *branch2* into develop. For this case, it is recommended that you first merge *branch1* into *develop*, and then merge *develop* into *branch2*, while resolving conflicts in *branch2*, and then merge *branch2* into *develop*. At the stage of conflict resolution, you may have to correct the migration file in *branch2* to match the final dump, which included the merge results.
-
-## How to create database initialization script
-Let's create a script for full initialization of the database, which the developers run on their local machines to set the structure of the local databases into conformity with the dump stored in the VCS. The local database initialization is divided into 3 steps:
-1. Import a file with a basic structure. Let's call it, for example, `base.sql`
-1. Apply migrations
-1. Call `deploy`
-
-> `base.sql` is the starting point, over which migrations are applied and `deploy` is performed, that is, `base.sql + migrations + deploy = actual database structure`. `base.sql` is used exclusively when initializing a database from scratch. Such file is formed using [pg_dump](https://www.postgresql.org/docs/current/app-pgdump.html).

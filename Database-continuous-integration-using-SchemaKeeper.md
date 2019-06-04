@@ -13,7 +13,3 @@ Suppose we have full database initialization script `refresh.sh`. A developer lo
 1. When the task is completed, call the `save` function to reflect changes from database into files
 1. Run the `refresh.sh` again, then the `verify` that now shows a list of changes to include in a migration
 1. Transfer structure changes to a migration file, run the `refresh.sh` and the `verify` one more time, and, if the migration is applied correctly, the `verify` will show no differences between local database and the saved one
-
-The process described above is compatible with `gitflow` principles. Each branch in the VCS contains its own dump version, and when the branches are merged, the dumps are merged. Mergers are performed without additional actions, but if changes were made in the branches, for example, in the same table, a conflict is possible.
-
-Consider a conflict situation on the example of the *develop* branch, from which *branch1* and *branch2* are branched, which do not conflict with *develop*, but conflict with each other. The goal is to merge *branch1* and *branch2* into develop. For this case, it is recommended that you first merge *branch1* into *develop*, and then merge *develop* into *branch2*, while resolving conflicts in *branch2*, and then merge *branch2* into *develop*. At the stage of conflict resolution, you may have to correct the migration file in *branch2* to match the final dump, which included the merge results.
